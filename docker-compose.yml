@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Service untuk Min.io (Object Storage)
+  minio:
+    image: minio/minio
+    ports:
+      # Port 9000 adalah untuk API (SDK/Client terhubung ke sini)
+      - "9000:9000"
+      # Port 9001 adalah untuk Konsol Web (Anda membukanya di browser)
+      - "9001:9001"
+    environment:
+      # Ganti ini dengan username Anda sendiri
+      MINIO_ROOT_USER: akmal
+      # Ganti ini dengan password yang kuat
+      MINIO_ROOT_PASSWORD: fokus123
+    volumes:
+      # Ini akan menyimpan data Min.io secara permanen di volume bernama 'minio-data'
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Service untuk Database PostgreSQL Anda
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      # Sesuaikan ini dengan kebutuhan Anda
+      POSTGRES_USER: akmal
+      POSTGRES_PASSWORD: akmal123
+      POSTGRES_DB: crudfoto
+    volumes:
+      # Ini akan menyimpan data database secara permanen
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# Mendefinisikan 'named volumes' yang digunakan di atas
+volumes:
+  minio-data:
+  postgres-data:
